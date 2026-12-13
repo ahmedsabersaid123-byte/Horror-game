@@ -1,10 +1,11 @@
 # House environment asset register
 
-The game now assembles a complete enclosed single-storey home interior from imported, individually published GLB models. The scene contains 89 placements of 24 distinct models: floor tiles, ceiling decks, full wall runs, windows, front door, patio slider, fireplace wall, living room furniture, rug, dining set, kitchen cabinets, sink, refrigerator, island and stools.
+The game now includes a complete two-storey townhouse interior model under CC0 1.0 Universal. It is a real-world-scale GLB (approximately 6.5 × 10.5 × 5.9 m) with ground-floor entry, living room, kitchen-dining area and WC; an upper floor with stair opening and balustrade, two bedrooms and a bathroom with tub and shower; walls, doors, windows, oak and tile floor finishes, kitchen appliances, bathroom fittings and generic furniture.
 
-Source layout: https://3dassets.dev/demos/cozy-home-interiors
-Layout API: https://3dassets.dev/api/v1/demos/cozy-home-interiors
-Model pack: https://3dassets.dev/packs/cozy-home-interiors
-All models and the scene layout are released under CC0 1.0 Universal. The build script downloads the GLBs and stores them locally in the APK; the game does not need an asset CDN connection at runtime.
+Source model: https://www.innerscene.com/tools/library/3d-parts/townhouse-duplex-unit-120-m2-on-two-storeys-f23866b6
+Download endpoint used by the build: https://www.innerscene.com/api/library/townhouse-duplex-unit-120-m2-on-two-storeys-f23866b6/download
+Licence: CC0 1.0 Universal. The model is bundled into the APK and does not need an asset CDN connection at runtime.
 
-Important scope note: this is the complete first-floor house environment assembly. The source pack is stylized rather than photorealistic, and this environment pass does not yet add a second floor, collision/navigation, or player movement. Those must be built and tested before calling the overall horror game complete.
+The repository also retains the first-floor Cozy Home Interiors assembly (89 placements of 24 CC0 models) as a separate environment asset set. The current preview APK displays the two-storey townhouse as its main environment.
+
+Scope note: the townhouse source model has its roof removed so the interior can be inspected. The scene is a static environment model; collision, navigation, first-person movement and horror gameplay are separate development steps. The asset is furnished and textured but is not a photorealistic Granny replica.
