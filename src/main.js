@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import './style.css';
 
 const $ = id => document.getElementById(id);
@@ -32,6 +33,11 @@ scene.add(ambientInterior);
 const houseRoot = new THREE.Group();
 scene.add(houseRoot);
 const loader = new GLTFLoader();
+// KTX2 textures must be registered before any GLB is loaded.
+const ktx2Loader = new KTX2Loader()
+  .setTranscoderPath('/basis/')
+  .detectSupport(renderer);
+loader.setKTX2Loader(ktx2Loader);
 const modelCache = new Map();
 const doorTargets = [];
 const wallColliders = [];
@@ -320,6 +326,11 @@ buildHouse().catch(error => {
   $('error-detail').textContent = String(error);
   $('error-panel').classList.remove('hidden');
 });
+window.addEventListener('unhandledrejection', event => {
+  console.error('Asset loading rejection:', event.reason);
+  $('error-detail').textContent = String(event.reason);
+  $('error-panel').classList.remove('hidden');
+});
 
 function animate() {
   requestAnimationFrame(animate);
@@ -333,6 +344,7 @@ function animate() {
   }
   renderer.render(scene, camera);
 }
+
 animate();
 
 addEventListener('resize', () => {
