@@ -78,10 +78,10 @@ for (const z of [-3, -1, 1, 3]) {
 for (const x of [-3, -1, 1, 3]) add(x === 1 ? doorWall : wall, x, 3.1, 0, 0);
 for (const z of [-3, -1, 1, 3]) add(z === 1 ? doorWall : wall, 0, 3.1, z, 90);
 // The staircase rises along +X from the ground floor to the upper landing.
-add(stair, 4.2, 0, 0, 0, 0);
+add(stair, 3.6, 0, 0, 0, 0);
 if (rail) {
-  add(rail, 4.2, 3, -0.72, 0);
-  add(rail, 4.2, 3, 0.72, 0);
+  add(rail, 3.6, 3, -0.72, 0);
+  add(rail, 3.6, 3, 0.72, 0);
 }
 // Separate furniture pieces on the upper floor.
 if (bed) {
