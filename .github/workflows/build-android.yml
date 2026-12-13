@@ -19,6 +19,10 @@ jobs:
         run: node scripts/build-house-assets.mjs
       - name: Install dependencies
         run: npm install
+      - name: Prepare KTX2 texture transcoder
+        run: |
+          mkdir -p public/basis
+          cp node_modules/three/examples/jsm/libs/basis/* public/basis/
       - name: Build web game
         run: npm run build
       - name: Add Android platform
