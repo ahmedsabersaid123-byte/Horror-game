@@ -38,14 +38,19 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path('android/app/src/main/AndroidManifest.xml')
-          s = p.read_text()
-          pattern = r'(<activity\\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*)(>)'
-          s, count = re.subn(pattern, lambda m: re.sub(r'\\s+android:screenOrientation="[^"]+"', '', m.group(1)) + ' android:screenOrientation="landscape"' + m.group(2), s, count=1)
-          if count != 1:
+          lines = p.read_text().splitlines()
+          changed = False
+          for i, line in enumerate(lines):
+              if '<activity' in line and 'MainActivity' in line:
+                  line = line.replace(' android:screenOrientation="portrait"', '')
+                  line = line.replace(' android:screenOrientation="landscape"', '')
+                  lines[i] = line.replace('>', ' android:screenOrientation="landscape">', 1)
+                  changed = True
+                  break
+          if not changed:
               raise SystemExit('Could not locate MainActivity in AndroidManifest.xml')
-          p.write_text(s)
+          p.write_text('\n'.join(lines) + '\n')
           PY
       - name: Build debug APK
         run: |
