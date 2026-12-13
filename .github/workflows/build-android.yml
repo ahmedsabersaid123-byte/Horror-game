@@ -17,22 +17,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Download licensed 3D environment assets
-        run: |
-          mkdir -p public/assets
-          curl -fL --retry 3 'https://cdn.mint.gg/owned-artifacts/7bd88ef6b776ce45883e0ee618f1457c673cfa5869fb70e92f5db48ebdb75cbe' -o public/assets/cutaway-house-interior.glb
-          curl -fL --retry 3 'https://cdn.mint.gg/owned-artifacts/49f471553dd0c86503830e02cc31b5f98141a03ca44d703cb8fe6591c75d222c' -o public/assets/abandoned-mansion.glb
-          curl -fL --retry 3 'https://cdn.mint.gg/owned-artifacts/c446ef88c7c2b161aaffa5b427f889057c8f04ff2814ff44d23725b698c47e42' -o public/assets/abandoned-room-interior.glb
-          test -s public/assets/cutaway-house-interior.glb
-          test -s public/assets/abandoned-mansion.glb
-          test -s public/assets/abandoned-room-interior.glb
-      - name: Keep downloaded GLB assets in the repository
+      - name: Assemble complete house from licensed 3D models
+        run: node scripts/build-house-assets.mjs
+      - name: Keep house models and layout in the repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/assets/*.glb
+          git add public/assets/house public/assets/house-layout.json
           if ! git diff --cached --quiet; then
-            git commit -m "Add licensed high-quality house GLB assets"
+            git commit -m "Add complete assembled house environment assets"
             git push
           fi
       - name: Install dependencies
@@ -67,7 +60,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Haunted-House-Landscape-3D-Environment
+          name: Haunted-House-Complete-House-Environment
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
