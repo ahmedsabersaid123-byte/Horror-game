@@ -38,19 +38,17 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path('android/app/src/main/AndroidManifest.xml')
-          lines = p.read_text().splitlines()
-          changed = False
-          for i, line in enumerate(lines):
-              if '<activity' in line and 'MainActivity' in line:
-                  line = line.replace(' android:screenOrientation="portrait"', '')
-                  line = line.replace(' android:screenOrientation="landscape"', '')
-                  lines[i] = line.replace('>', ' android:screenOrientation="landscape">', 1)
-                  changed = True
-                  break
-          if not changed:
-              raise SystemExit('Could not locate MainActivity in AndroidManifest.xml')
-          p.write_text('\n'.join(lines) + '\n')
+          import xml.etree.ElementTree as ET
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
+          tree = ET.parse(manifest)
+          android = '{http://schemas.android.com/apk/res/android}'
+          activity = next((node for node in tree.getroot().iter('activity')
+                           if node.get(android + 'name', '').endswith('MainActivity')), None)
+          if activity is None:
+              raise SystemExit('MainActivity not found in AndroidManifest.xml')
+          activity.set(android + 'screenOrientation', 'landscape')
+          tree.write(manifest, encoding='utf-8', xml_declaration=True)
           PY
       - name: Build debug APK
         run: |
