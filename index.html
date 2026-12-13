@@ -6,19 +6,25 @@
 <meta name="theme-color" content="#11120f">
 <meta name="screen-orientation" content="landscape">
 <meta name="x5-orientation" content="landscape">
-<title>HAUNTED HOUSE — COMPLETE ENVIRONMENT</title>
+<title>HAUNTED HOUSE — MODULAR EXPLORATION</title>
 </head>
 <body>
 <div id="app">
   <div id="topbar">
-    <div class="brand"><span class="mark">H</span><div><b>THE HAUNTED HOUSE</b><small>TWO-STOREY COMPLETE HOUSE</small></div></div>
-    <div id="asset-title">TWO-STOREY HOUSE</div>
+    <div class="brand"><span class="mark">H</span><div><b>THE HAUNTED HOUSE</b><small>MODULAR HOUSE · PLAYER MODE</small></div></div>
+    <div id="asset-title">LOADING MODULAR HOUSE…</div>
+  </div>
+  <div id="look-hint">العصا اليمنى لتحريك الكاميرا · اضغط على الباب لفتحه</div>
+  <div id="move-stick" class="stick move-stick" aria-label="تحريك الشخصية">
+    <div class="stick-ring"></div><div id="move-knob" class="stick-knob"></div><span class="stick-label">MOVE</span>
+  </div>
+  <div id="look-stick" class="stick look-stick" aria-label="تحريك الكاميرا">
+    <div class="stick-ring"></div><div id="look-knob" class="stick-knob"></div><span class="stick-label">LOOK</span>
   </div>
   <div id="bottom-panel">
     <div class="tools">
-      <span id="status">جاري تجهيز البيت…</span>
-      <button id="rotate-toggle">AUTO ROTATE</button>
-      <button id="reset-view">RESET VIEW</button>
+      <span id="status">جاري تجهيز البيت والشخصية…</span>
+      <button id="reset-view">إرجاع الكاميرا</button>
     </div>
   </div>
   <div id="error-panel" class="hidden"><b>HOUSE BUILD ERROR</b><p id="error-detail"></p></div>
