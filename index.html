@@ -1,1 +1,26 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#090909"><title>THE HAUNTED HOUSE</title></head><body><div id="app"><div id="loading"><div class="sigil">✦</div><h1>THE HAUNTED HOUSE</h1><p>THE HOUSE REMEMBERS YOU</p><div class="loadbar"><i></i></div></div><div id="hud" class="hidden"><div class="topline"><span id="floor">GROUND FLOOR</span><span id="objective">FIND THE EXIT KEY</span></div><div id="crosshair">+</div><div id="message"></div><div id="hint">Explore the house. Find a way out.</div><div id="mobile"><div id="stick"><div id="nub"></div></div><button id="flash">◉</button><button id="interact">USE</button></div></div><div id="menu"><div class="menu-panel"><p class="eyebrow">A FIRST-PERSON HORROR EXPERIENCE</p><h1>THE HAUNTED<br><em>HOUSE</em></h1><p class="story">You heard the voice from inside the abandoned mansion.<br>Now the doors are locked. Something is awake upstairs.</p><button id="start">ENTER THE HOUSE</button><small>HEADPHONES RECOMMENDED · MOVE: WASD / TOUCH · INTERACT: E</small></div></div><div id="error" class="hidden"></div></div><script type="module" src="/src/main.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#11120f">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
+<title>THE HAUNTED HOUSE — ENVIRONMENT BUILD</title>
+</head>
+<body>
+<div id="app">
+  <div id="topbar"><div class="brand"><span class="mark">H</span><div><b>THE HAUNTED HOUSE</b><small>ENVIRONMENT DEVELOPMENT · PHASE 01</small></div></div><div id="asset-title">TWO-STOREY INTERIOR</div></div>
+  <div id="bottom-panel">
+    <div class="asset-tabs">
+      <button data-asset="interior" class="selected">INTERIOR CUTAWAY</button>
+      <button data-asset="exterior">MANSION EXTERIOR</button>
+      <button data-asset="bedroom">ROOM DETAIL</button>
+    </div>
+    <div class="tools"><span id="status">PREPARING 3D ASSETS…</span><button id="rotate-toggle" class="selected">AUTO ROTATE</button><button id="reset-view">RESET VIEW</button></div>
+  </div>
+  <div id="error-panel" class="hidden"><b>MODEL ERROR</b><p id="error-detail"></p></div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
