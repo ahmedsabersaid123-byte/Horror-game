@@ -17,6 +17,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Download licensed 3D environment assets
+        run: |
+          mkdir -p public/assets
+          curl -fL --retry 3 'https://cdn.mint.gg/owned-artifacts/7bd88ef6b776ce45883e0ee618f1457c673cfa5869fb70e92f5db48ebdb75cbe' -o public/assets/cutaway-house-interior.glb
+          curl -fL --retry 3 'https://cdn.mint.gg/owned-artifacts/49f471553dd0c86503830e02cc31b5f98141a03ca44d703cb8fe6591c75d222c' -o public/assets/abandoned-mansion.glb
+          curl -fL --retry 3 'https://cdn.mint.gg/owned-artifacts/c446ef88c7c2b161aaffa5b427f889057c8f04ff2814ff44d23725b698c47e42' -o public/assets/abandoned-room-interior.glb
+          test -s public/assets/cutaway-house-interior.glb
+          test -s public/assets/abandoned-mansion.glb
+          test -s public/assets/abandoned-room-interior.glb
       - name: Install dependencies
         run: npm install
       - name: Build web game
@@ -25,6 +34,19 @@ jobs:
         run: npx cap add android
       - name: Sync Android project
         run: npx cap sync android
+      - name: Force landscape orientation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          pattern = r'(<activity\\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*)(>)'
+          s, count = re.subn(pattern, lambda m: re.sub(r'\\s+android:screenOrientation="[^"]+"', '', m.group(1)) + ' android:screenOrientation="landscape"' + m.group(2), s, count=1)
+          if count != 1:
+              raise SystemExit('Could not locate MainActivity in AndroidManifest.xml')
+          p.write_text(s)
+          PY
       - name: Build debug APK
         run: |
           cd android
@@ -33,7 +55,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Haunted-House-Android-APK
+          name: Haunted-House-Landscape-3D-Environment
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
