@@ -23,7 +23,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/assets/house public/assets/house-layout.json
+          git add public/assets/house public/assets/house-layout.json public/assets/townhouse-two-storey.glb
           if ! git diff --cached --quiet; then
             git commit -m "Add complete assembled house environment assets"
             git push
