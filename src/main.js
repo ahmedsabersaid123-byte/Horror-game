@@ -249,13 +249,13 @@ function updateMovement(delta) {
   const nextX = clamp(player.position.x + dx, houseBounds.minX, houseBounds.maxX);
   const nextZ = clamp(player.position.z + dz, houseBounds.minZ, houseBounds.maxZ);
 
-  const stairZone = Math.abs(nextZ) < 0.72 && nextX > 2.0 && nextX < 6.2;
+  const stairZone = Math.abs(nextZ) < 0.72 && nextX > 1.5 && nextX < 5.8;
   let nextFloor = floorY;
   if (stairZone) {
-    nextFloor = 3 * clamp((nextX - 2.1) / 4.0, 0, 1);
-  } else if (nextX < 1.9 && floorY < 1.5) {
+    nextFloor = 3 * clamp((nextX - 1.6) / 4.0, 0, 1);
+  } else if (nextX < 1.4 && floorY < 1.5) {
     nextFloor = 0;
-  } else if (nextX > 6.0 && floorY > 1.5) {
+  } else if (nextX > 5.8 && floorY > 1.5) {
     nextFloor = 3;
   }
 
