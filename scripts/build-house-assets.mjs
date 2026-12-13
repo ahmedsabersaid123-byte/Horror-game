@@ -49,4 +49,6 @@ const layout = {
   }))
 };
 await writeFile(path.join(root, 'public', 'assets', 'house-layout.json'), JSON.stringify(layout, null, 2));
-console.log(`House scene ready: ${layout.placements.length} placements, ${unique.length} imported models, ${(totalBytes / 1024 / 1024).toFixed(2)} MB.`);
+const twoStoreyUrl = 'https://www.innerscene.com/api/library/townhouse-duplex-unit-120-m2-on-two-storeys-f23866b6/download';
+totalBytes += await download(twoStoreyUrl, path.join(root, 'public', 'assets', 'townhouse-two-storey.glb'));
+console.log(`House scene ready: ${layout.placements.length} placements, ${unique.length} imported models plus complete two-storey townhouse, ${(totalBytes / 1024 / 1024).toFixed(2)} MB.`);
