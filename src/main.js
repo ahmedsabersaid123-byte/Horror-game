@@ -5,147 +5,120 @@ import './style.css';
 
 const $ = (id) => document.getElementById(id);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x89949b);
+scene.background = new THREE.Color(0x879096);
 
-const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.05, 300);
-camera.position.set(16, 12, 18);
-
+const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.05, 250);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.45;
+renderer.toneMappingExposure = 1.35;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 $('app').prepend(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xe5efff, 0x777064, 2.0));
-const keyLight = new THREE.DirectionalLight(0xffe4c1, 2.4);
-keyLight.position.set(-12, 20, 15);
-keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(2048, 2048);
-keyLight.shadow.camera.left = -18;
-keyLight.shadow.camera.right = 18;
-keyLight.shadow.camera.top = 18;
-keyLight.shadow.camera.bottom = -18;
-keyLight.shadow.bias = -0.0002;
-scene.add(keyLight);
-const fillLight = new THREE.DirectionalLight(0xc4d9ff, 1.15);
-fillLight.position.set(14, 9, -12);
-scene.add(fillLight);
-const frontFill = new THREE.DirectionalLight(0xfff0db, 0.75);
-frontFill.position.set(0, 6, 18);
-scene.add(frontFill);
+scene.add(new THREE.HemisphereLight(0xeaf1ff, 0x777064, 2.1));
+const sun = new THREE.DirectionalLight(0xffe5c7, 2.2);
+sun.position.set(-10, 18, 12);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -18;
+sun.shadow.camera.right = 18;
+sun.shadow.camera.top = 18;
+sun.shadow.camera.bottom = -18;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xc6d9ff, 1.1);
+fill.position.set(12, 10, -14);
+scene.add(fill);
+const interiorFill = new THREE.PointLight(0xffd8a3, 32, 22, 2);
+interiorFill.position.set(0, 2.4, 0);
+scene.add(interiorFill);
 
-const modelRoot = new THREE.Group();
-scene.add(modelRoot);
+const house = new THREE.Group();
+scene.add(house);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.dampingFactor = 0.07;
+controls.dampingFactor = 0.065;
 controls.enablePan = true;
-controls.minPolarAngle = 0.12;
+controls.minPolarAngle = 0.15;
 controls.maxPolarAngle = Math.PI * 0.49;
-controls.autoRotate = true;
-controls.autoRotateSpeed = 0.45;
+controls.autoRotate = false;
+controls.target.set(0, 1.3, 0);
 
-const assets = {
-  interior: { url: '/assets/cutaway-house-interior.glb', label: 'TWO-STOREY INTERIOR', scale: 6 },
-  exterior: { url: '/assets/abandoned-mansion.glb', label: 'MANSION EXTERIOR', scale: 7 },
-  bedroom: { url: '/assets/abandoned-room-interior.glb', label: 'ROOM DETAIL', scale: 5.5 }
-};
-const cache = new Map();
 const loader = new GLTFLoader();
-let current = 'interior';
-let loadToken = 0;
+const modelCache = new Map();
+let sceneBounds = null;
 
-function fitCamera(object) {
-  const bounds = new THREE.Box3().setFromObject(object);
-  const center = bounds.getCenter(new THREE.Vector3());
-  const sphere = bounds.getBoundingSphere(new THREE.Sphere());
-  const radius = Math.max(sphere.radius, 1);
-  controls.target.copy(center);
-  camera.near = Math.max(0.05, radius / 150);
-  camera.far = radius * 30;
-  camera.position.copy(center).add(new THREE.Vector3(radius * 1.25, radius * 0.78, radius * 1.55));
+function fitHouse() {
+  if (!sceneBounds) return;
+  const min = new THREE.Vector3(...sceneBounds.min);
+  const max = new THREE.Vector3(...sceneBounds.max);
+  const center = min.clone().add(max).multiplyScalar(0.5);
+  const size = max.clone().sub(min);
+  const radius = Math.max(size.length() * 0.62, 8);
+  controls.target.set(center.x, Math.max(1.2, center.y + 0.4), center.z);
+  camera.position.copy(controls.target).add(new THREE.Vector3(radius * 0.95, radius * 0.72, radius * 1.15));
+  camera.near = 0.05;
+  camera.far = radius * 8;
   camera.updateProjectionMatrix();
-  controls.minDistance = radius * 0.7;
-  controls.maxDistance = radius * 5;
+  controls.minDistance = 4;
+  controls.maxDistance = radius * 2.4;
   controls.update();
 }
 
-function setStatus(text) {
-  $('status').textContent = text;
-}
+function setStatus(message) { $('status').textContent = message; }
 
-async function showAsset(key) {
-  current = key;
-  const token = ++loadToken;
-  $('asset-title').textContent = assets[key].label;
-  document.querySelectorAll('[data-asset]').forEach((button) => {
-    button.classList.toggle('selected', button.dataset.asset === key);
-  });
-  setStatus('LOADING 3D MODEL…');
-  controls.autoRotate = false;
-  modelRoot.clear();
+async function buildHouse() {
+  setStatus('تحميل مخطّط البيت والموديلات…');
+  const response = await fetch('/assets/house-layout.json');
+  if (!response.ok) throw new Error('House layout file is missing');
+  const layout = await response.json();
+  sceneBounds = layout.bounds;
 
-  try {
-    let model = cache.get(key);
-    if (!model) {
-      const gltf = await new Promise((resolve, reject) => {
-        loader.load(
-          assets[key].url,
-          resolve,
-          (event) => {
-            if (token === loadToken && event.total) {
-              const pct = Math.round((event.loaded / event.total) * 100);
-              setStatus('LOADING MODEL ' + pct + '%');
-            }
-          },
-          reject
-        );
-      });
-      model = gltf.scene;
-      model.scale.setScalar(assets[key].scale);
-      model.traverse((node) => {
-        if (!node.isMesh) return;
-        node.castShadow = true;
-        node.receiveShadow = true;
-        if (node.material) {
-          const materials = Array.isArray(node.material) ? node.material : [node.material];
-          materials.forEach((material) => {
-            material.envMapIntensity = 1;
-            material.needsUpdate = true;
-          });
-        }
-      });
-      cache.set(key, model);
-    }
-    if (token !== loadToken) return;
-    modelRoot.add(model);
-    fitCamera(model);
-    setStatus('MODEL READY · DRAG TO ROTATE · PINCH TO ZOOM');
-    controls.autoRotate = true;
-  } catch (error) {
-    if (token !== loadToken) return;
-    setStatus('MODEL LOAD FAILED — CHECK ASSET DOWNLOAD');
-    $('error-detail').textContent = String(error);
-    $('error-panel').classList.remove('hidden');
+  const unique = [...new Set(layout.placements.map(item => item.asset))];
+  let loaded = 0;
+  await Promise.all(unique.map(async (slug) => {
+    const gltf = await loader.loadAsync(`/assets/house/${slug}.glb`);
+    const source = gltf.scene;
+    source.traverse(node => {
+      if (!node.isMesh) return;
+      node.castShadow = true;
+      node.receiveShadow = true;
+      if (node.material) {
+        const materials = Array.isArray(node.material) ? node.material : [node.material];
+        materials.forEach(material => { material.envMapIntensity = 0.8; });
+      }
+    });
+    modelCache.set(slug, source);
+    loaded++;
+    setStatus(`تحميل الموديلات ${loaded}/${unique.length}…`);
+  }));
+
+  for (const item of layout.placements) {
+    const model = modelCache.get(item.asset).clone(true);
+    model.position.set(...item.position);
+    model.rotation.y = THREE.MathUtils.degToRad(item.rotation || 0);
+    house.add(model);
   }
+
+  fitHouse();
+  setStatus(`البيت جاهز · ${layout.placements.length} قطعة مركّبة · اسحب للتدوير وقرّب للتفاصيل`);
+  $('asset-title').textContent = 'COMPLETE HOUSE · WALLS · FLOORS · CEILING · FURNITURE · RUGS';
 }
 
-document.querySelectorAll('[data-asset]').forEach((button) => {
-  button.addEventListener('click', () => showAsset(button.dataset.asset));
-});
-$('reset-view').addEventListener('click', () => {
-  if (modelRoot.children[0]) fitCamera(modelRoot.children[0]);
-});
+$('reset-view').addEventListener('click', fitHouse);
 $('rotate-toggle').addEventListener('click', () => {
   controls.autoRotate = !controls.autoRotate;
   $('rotate-toggle').classList.toggle('selected', controls.autoRotate);
 });
-renderer.domElement.addEventListener('pointerdown', () => { controls.autoRotate = false; });
-showAsset('interior');
+
+buildHouse().catch(error => {
+  console.error(error);
+  setStatus('فشل تحميل البيت الكامل');
+  $('error-detail').textContent = String(error);
+  $('error-panel').classList.remove('hidden');
+});
 
 function animate() {
   requestAnimationFrame(animate);
@@ -158,9 +131,9 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 });
-window.addEventListener('error', (event) => {
+window.addEventListener('error', event => {
   $('error-detail').textContent = event.message;
   $('error-panel').classList.remove('hidden');
 });
