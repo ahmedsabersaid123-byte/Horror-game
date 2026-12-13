@@ -43,10 +43,10 @@ jobs:
           ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
           tree = ET.parse(manifest)
           android = '{http://schemas.android.com/apk/res/android}'
-          activity = next((node for node in tree.getroot().iter('activity')
-                           if node.get(android + 'name', '').endswith('MainActivity')), None)
+          activity = next((node for node in tree.getroot().iter()
+                           if node.tag.split('}')[-1] == 'activity'), None)
           if activity is None:
-              raise SystemExit('MainActivity not found in AndroidManifest.xml')
+              raise SystemExit('No activity element in AndroidManifest.xml')
           activity.set(android + 'screenOrientation', 'landscape')
           tree.write(manifest, encoding='utf-8', xml_declaration=True)
           PY
