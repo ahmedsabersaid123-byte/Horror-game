@@ -1,11 +1,19 @@
-# House environment asset register
+# Modular house and character assets
 
-The game now includes a complete two-storey townhouse interior model under CC0 1.0 Universal. It is a real-world-scale GLB (approximately 6.5 × 10.5 × 5.9 m) with ground-floor entry, living room, kitchen-dining area and WC; an upper floor with stair opening and balustrade, two bedrooms and a bathroom with tub and shower; walls, doors, windows, oak and tile floor finishes, kitchen appliances, bathroom fittings and generic furniture.
+## House parts
+- Source pack: https://3dassets.dev/packs/cozy-home-interiors
+- Manifest: https://3dassets.dev/api/v1/packs/cozy-home-interiors
+- 129 separate GLB models, each downloaded to `public/assets/modular/<slug>.glb`.
+- CC0 1.0 Universal. The pack includes individual wall modules, door and window wall sections, floor tiles, carpet, stair flight, rails, sofas, chairs, tables, kitchen pieces, bedroom/bathroom props and decorations.
+- The build downloads each asset independently and assembles the playable two-level layout from individual instances; it does not use the all-in-one starter scene.
 
-Source model: https://www.innerscene.com/tools/library/3d-parts/townhouse-duplex-unit-120-m2-on-two-storeys-f23866b6
-Download endpoint used by the build: https://www.innerscene.com/api/library/townhouse-duplex-unit-120-m2-on-two-storeys-f23866b6/download
-Licence: CC0 1.0 Universal. The model is bundled into the APK and does not need an asset CDN connection at runtime.
+## Player character
+- Casual Walker, https://tevy.dev/models/casual-walker
+- Pinned model URL: https://tevy.dev/models/casual-walker/v1/lod0.glb
+- 27,997 triangles, 56-bone humanoid rig, idle / walk / wave / look-around clips.
+- CC0 1.0.
 
-The repository also retains the first-floor Cozy Home Interiors assembly (89 placements of 24 CC0 models) as a separate environment asset set. The current preview APK displays the two-storey townhouse as its main environment.
+## Runtime
+All GLB assets are bundled locally in the APK. The game does not fetch models from the internet while playing.
 
-Scope note: the townhouse source model has its roof removed so the interior can be inspected. The scene is a static environment model; collision, navigation, first-person movement and horror gameplay are separate development steps. The asset is furnished and textured but is not a photorealistic Granny replica.
+Scope note: the environment is a stylized modular game scene. The player has third-person touch movement, camera-look control, basic wall blocking, idle/walk animation switching and tap-to-open door pivots. This is the first playable exploration pass; detailed physics, fully accurate stair collision, and deeper room dressing still need device testing.
